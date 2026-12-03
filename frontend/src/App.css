@@ -1,0 +1,58 @@
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas: 'title' 'table';
+  gap: 1rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.layout.with-panel {
+  grid-template-columns: 2fr 1fr;
+  grid-template-areas: 'title title' 'table panel';
+}
+.layout > h1 { grid-area: title; margin: 0; font-size: 1.5rem; }
+.table-section { grid-area: table; min-width: 0; }
+.panel {
+  grid-area: panel;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  padding: 1rem;
+  align-self: start;
+}
+
+.toolbar { display: flex; gap: 0.75rem; align-items: end; margin-bottom: 0.75rem; }
+.toolbar label:first-child { flex: 1; }
+label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; }
+input, select, textarea, button { font: inherit; padding: 0.35rem 0.5rem; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #eaecf0; }
+th { font-size: 0.8rem; color: #667085; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #f5f7fa; }
+tbody tr[aria-selected='true'] { background: #e6efff; }
+tbody tr:focus-visible { outline: 2px solid #4f7cff; outline-offset: -2px; }
+
+.status { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; background: #eaecf0; }
+.status-applied { background: #dbeafe; }
+.status-interview { background: #ede9fe; }
+.status-offer { background: #dcfce7; }
+.status-rejected { background: #fee2e2; }
+.status-withdrawn { background: #f3f4f6; color: #667085; }
+
+.panel-header { display: flex; justify-content: space-between; align-items: start; gap: 0.5rem; }
+.panel-header h2, .panel > h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; margin: 0 0 0.75rem; }
+dt { color: #667085; }
+dd { margin: 0; }
+.notes { white-space: pre-wrap; }
+.actions { display: flex; gap: 0.5rem; margin: 0.75rem 0; }
+.danger { color: #b42318; }
+.app-form, .event-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.events ul { list-style: none; padding: 0; }
+.events li { padding: 0.5rem 0; border-bottom: 1px solid #eaecf0; }
+.events li p { margin: 0.25rem 0; }
+[role='alert'] { color: #b42318; }
+button { white-space: nowrap; }
+td:last-child { white-space: nowrap; }

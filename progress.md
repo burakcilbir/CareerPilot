@@ -1,7 +1,7 @@
 # CareerPilot — İlerleme
 
 ## Şu anki aşama
-Aşama 4 — Frontend iskeleti + Tracker ekranı
+Aşama 5 — Kariyer profilleri + CV yükleme
 
 ## Tamamlananlar
 - [x] 2026-12-03 Mimari ve yol haritası onaylandı
@@ -15,9 +15,11 @@ Aşama 4 — Frontend iskeleti + Tracker ekranı
 - [x] **Aşama 2 tamamlandı**
 - [x] 2026-12-03 Aşama 3: applications + application_events tabloları (ilk migration), başvuru ve olay CRUD API'si, /health/db sunucu logu (31 test)
 - [x] **Aşama 3 tamamlandı**
+- [x] 2026-12-03 Aşama 4: React + TS + Vite frontend, TanStack Query, tablo + yan panel Tracker ekranı (başvuru/olay ekle-düzenle-sil, durum filtresi, arama), Vite proxy (26 frontend testi)
+- [x] **Aşama 4 tamamlandı**
 
 ## Sıradaki görev
-Aşama 4 planını yazmak (React + TypeScript + Vite, başvuru listesi ve detay ekranı)
+Aşama 5 tasarımı: kariyer profilleri (Yazılım, AI/Data, QA, E-commerce) + CV yükleme
 
 ## Kararlar
 - Modüler monolit; PostgreSQL Aşama 2'de
@@ -42,6 +44,10 @@ Aşama 4 planını yazmak (React + TypeScript + Vite, başvuru listesi ve detay 
 - FK `ondelete=CASCADE`: başvuru silinince olayları da silinir.
 - Migration kayma testi: modeller ile migration'lar ayrışırsa `alembic check` testi kırar.
 - Saat dilimi: olay saatleri `+03:00` gibi offset ile saklanır (AwareDatetime).
+- Vite proxy: tarayıcı `/api/...` çağırır, Vite bunu backend'e iletir; CORS ayarı gerekmez.
+- TanStack Query: sunucu verisini (yükleniyor/hata/önbellek) yönetir; kayıt sonrası `invalidateQueries` listeyi yeniler.
+- `datetime-local` saat dilimi vermez; `new Date(v).toISOString()` ile offset'li (UTC) gönderilir.
+- Testing Library: bileşen kullanıcının gördüğü gibi test edilir (etiket, buton adı); `fetch` sahte backend ile değiştirilir.
 
 ## Açık sorular
 -

@@ -19,7 +19,8 @@ Tasarım: docs/superpowers/specs/2026-12-03-careerpilot-design.md
 - cd backend && uv run fastapi dev app/main.py
 - cd backend && uv run alembic upgrade head
 - cd backend && uv run alembic revision --autogenerate -m "..."
-- cd frontend && npm run dev
+- cd frontend && npm run dev (backend 8000'de çalışmalı; /api proxy'si)
+- cd frontend && npm test · npm run check (test + lint + build)
 - DB testleri Postgres.app'in çalışmasını gerektirir (careerpilot_test veritabanı). Testler yalnızca adı `_test` ile biten DB'de çalışır.
 
 ## Kurallar
