@@ -1,11 +1,14 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic.config import Config
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from alembic import command
 from app.config import Settings
 
 
@@ -26,11 +29,31 @@ def assert_test_database(url: str) -> None:
         raise RuntimeError(f"Refusing to run tests against database {name!r}")
 
 
+DB_DOWN_MESSAGE = (
+    "PostgreSQL'e bağlanılamadı — Postgres.app çalışıyor mu? (careerpilot_test veritabanı var mı?)"
+)
+
+
 @pytest.fixture(scope="session")
-def test_engine():
+def alembic_config() -> Config:
     url = Settings().test_database_url
     assert_test_database(url)
-    engine = create_engine(url)
+    cfg = Config(Path(__file__).parents[1] / "alembic.ini")
+    cfg.set_main_option("sqlalchemy.url", url)
+    return cfg
+
+
+@pytest.fixture(scope="session")
+def test_engine(alembic_config):
+    # Build the test schema with the real migrations, so tests exercise what production runs.
+    try:
+        command.upgrade(alembic_config, "head")
+        failed = False
+    except OperationalError:
+        failed = True
+    if failed:  # fail outside except: no chained psycopg traceback
+        pytest.fail(DB_DOWN_MESSAGE, pytrace=False)
+    engine = create_engine(alembic_config.get_main_option("sqlalchemy.url"))
     yield engine
     engine.dispose()
 
@@ -44,11 +67,7 @@ def db_session(test_engine) -> Iterator[Session]:
     except OperationalError:
         connection = None
     if connection is None:  # fail outside except: no chained psycopg traceback
-        pytest.fail(
-            "PostgreSQL'e bağlanılamadı — Postgres.app çalışıyor mu? "
-            "(careerpilot_test veritabanı var mı?)",
-            pytrace=False,
-        )
+        pytest.fail(DB_DOWN_MESSAGE, pytrace=False)
     transaction = connection.begin()
     session = Session(bind=connection, join_transaction_mode="create_savepoint")
     try:
