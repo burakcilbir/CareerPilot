@@ -1,0 +1,25 @@
+# CareerPilot AI
+Kişisel kariyer asistanı. Tek kullanıcı, yerel çalışır. Modüler monolit.
+Hedef: Türkiye + yurt dışı + remote; TR ve EN ilanlar.
+Kariyer profilleri: Yazılım, AI/Data, QA, E-commerce.
+Tasarım: docs/superpowers/specs/2026-12-03-careerpilot-design.md
+
+## Stack
+- backend/: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, pytest, ruff (uv ile)
+- frontend/: React + TypeScript + Vite
+- DB: PostgreSQL (Aşama 2'den itibaren)
+
+## Komutlar
+- cd backend && uv run pytest
+- cd backend && uv run fastapi dev app/main.py
+- cd frontend && npm run dev
+
+## Kurallar
+- Kullanıcıyla Türkçe konuş; önemli kodun "neden"ini açıkla. Kullanıcı öğreniyor.
+- Önce planla, onay al, sonra uygula. Küçük adımlar; her adım test edilir.
+- Claude çağrıları yalnızca app/ai/ üzerinden. Her çağrı ai_usage_log'a yazılır.
+- Model seçimi app/ai/models.py tablosundan; işe uygun en ucuz model. Opus sadece kullanıcı isterse.
+- API anahtarı yalnızca .env'de. .env ve data/ asla commit edilmez.
+- CV'de olmayan bilgi üretilmez. Üretilen belge kullanıcı onayı olmadan "hazır" sayılmaz.
+- Hiçbir başvuru otomatik gönderilmez. Kullanım şartlarını ihlal eden scraping yapılmaz.
+- Her görev sonunda progress.md güncellenir.
