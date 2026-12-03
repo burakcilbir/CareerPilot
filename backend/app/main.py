@@ -1,8 +1,12 @@
-from fastapi import FastAPI
+from typing import Annotated
 
-app = FastAPI(title="CareerPilot AI")
+from fastapi import Depends, FastAPI
+
+from app.config import Settings, get_settings
+
+app = FastAPI(title=get_settings().app_name)
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "app": "CareerPilot AI", "environment": "dev"}
+def health(settings: Annotated[Settings, Depends(get_settings)]) -> dict[str, str]:
+    return {"status": "ok", "app": settings.app_name, "environment": settings.environment}
