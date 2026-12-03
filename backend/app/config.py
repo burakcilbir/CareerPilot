@@ -14,6 +14,8 @@ class Settings(BaseSettings):
 
     app_name: str = "CareerPilot AI"
     environment: Literal["dev", "test", "prod"] = "dev"
+    database_url: str = "postgresql+psycopg://localhost:5432/careerpilot"
+    test_database_url: str = "postgresql+psycopg://localhost:5432/careerpilot_test"
 
 
 @lru_cache

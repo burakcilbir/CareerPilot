@@ -25,3 +25,9 @@ def test_invalid_environment_rejected(monkeypatch, tmp_path):
     monkeypatch.setenv("ENVIRONMENT", "staging")
     with pytest.raises(ValidationError):
         Settings(_env_file=tmp_path / "missing.env")
+
+
+def test_database_url_defaults(tmp_path):
+    s = Settings(_env_file=tmp_path / "missing.env")
+    assert s.database_url == "postgresql+psycopg://localhost:5432/careerpilot"
+    assert s.test_database_url == "postgresql+psycopg://localhost:5432/careerpilot_test"
