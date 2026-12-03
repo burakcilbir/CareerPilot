@@ -5,8 +5,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import Application, ApplicationStatus
-from app.schemas.application import ApplicationCreate, ApplicationRead, ApplicationUpdate
+from app.models import Application, ApplicationEvent, ApplicationStatus
+from app.schemas.application import (
+    ApplicationCreate,
+    ApplicationRead,
+    ApplicationUpdate,
+    EventCreate,
+    EventRead,
+)
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -56,5 +62,43 @@ def update_application(application_id: int, body: ApplicationUpdate, db: DbSessi
 @router.delete("/{application_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_application(application_id: int, db: DbSession) -> Response:
     db.delete(_get_or_404(db, application_id))
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{application_id}/events", response_model=EventRead, status_code=status.HTTP_201_CREATED
+)
+def create_event(application_id: int, body: EventCreate, db: DbSession) -> ApplicationEvent:
+    _get_or_404(db, application_id)
+    event = ApplicationEvent(application_id=application_id, **body.model_dump())
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+@router.get("/{application_id}/events", response_model=list[EventRead])
+def list_events(application_id: int, db: DbSession) -> list[ApplicationEvent]:
+    _get_or_404(db, application_id)
+    query = (
+        select(ApplicationEvent)
+        .where(ApplicationEvent.application_id == application_id)
+        .order_by(
+            ApplicationEvent.scheduled_at.asc().nulls_last(),
+            ApplicationEvent.created_at,
+            ApplicationEvent.id,
+        )
+    )
+    return list(db.scalars(query))
+
+
+@router.delete("/{application_id}/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(application_id: int, event_id: int, db: DbSession) -> Response:
+    event = db.get(ApplicationEvent, event_id)
+    # Same 404 whether the event is missing or belongs to another application.
+    if event is None or event.application_id != application_id:
+        raise HTTPException(status_code=404, detail="Event not found")
+    db.delete(event)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
