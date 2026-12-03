@@ -59,6 +59,14 @@ describe('api client', () => {
     )
   })
 
+  test('dev proxy 502 (backend down) says the server is unreachable', async () => {
+    mockApi(() => ({ status: 502 }))
+    const err = await listApplications().catch((e) => e)
+    expect(err).toBeInstanceOf(ApiError)
+    expect(err.status).toBe(0)
+    expect(err.message).toBe('Cannot reach the server')
+  })
+
   test('network failure says the server is unreachable', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     const err = await listApplications().catch((e) => e)

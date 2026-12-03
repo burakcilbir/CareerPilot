@@ -37,6 +37,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new ApiError(0, 'Cannot reach the server')
   }
+  // In dev the browser talks to Vite; if FastAPI is down the proxy answers 502.
+  if (response.status === 502) throw new ApiError(0, 'Cannot reach the server')
   if (response.status === 204) return undefined as T
   const body: unknown = await response.json().catch(() => null)
   if (!response.ok) throw new ApiError(response.status, errorMessage(response.status, body))
