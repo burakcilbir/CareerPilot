@@ -8,8 +8,10 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.db import get_db
+from app.routers import applications
 
 app = FastAPI(title=get_settings().app_name)
+app.include_router(applications.router)
 
 
 @app.get("/health")

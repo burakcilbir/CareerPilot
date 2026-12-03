@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
@@ -10,6 +11,8 @@ from sqlalchemy.orm import Session
 
 from alembic import command
 from app.config import Settings
+from app.db import get_db
+from app.main import app
 
 
 @pytest.fixture(autouse=True)
@@ -76,3 +79,13 @@ def db_session(test_engine) -> Iterator[Session]:
         session.close()
         transaction.rollback()
         connection.close()
+
+
+@pytest.fixture
+def client(db_session) -> Iterator[TestClient]:
+    """API client whose requests use the rolled-back test session."""
+    app.dependency_overrides[get_db] = lambda: db_session
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()
