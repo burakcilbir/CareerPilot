@@ -44,3 +44,13 @@ def test_delete_application_returns_204_then_404(client):
     created = client.post("/applications", json={"company": "A", "position": "X"}).json()
     assert client.delete(f"/applications/{created['id']}").status_code == 204
     assert client.get(f"/applications/{created['id']}").status_code == 404
+
+
+def test_patch_rejects_blank_company(client):
+    created = client.post("/applications", json={"company": "A", "position": "X"}).json()
+    assert client.patch(f"/applications/{created['id']}", json={"company": "  "}).status_code == 422
+
+
+def test_out_of_range_id_returns_422_not_500(client):
+    assert client.get("/applications/99999999999").status_code == 422
+    assert client.delete("/applications/1/events/99999999999").status_code == 422

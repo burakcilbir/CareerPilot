@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,8 @@ from app.schemas.application import (
 router = APIRouter(prefix="/applications", tags=["applications"])
 
 DbSession = Annotated[Session, Depends(get_db)]
+# Postgres INTEGER range: larger ids would raise a DB error (500) instead of a clean 422.
+DbId = Annotated[int, Path(gt=0, le=2**31 - 1)]
 
 
 def _get_or_404(db: Session, application_id: int) -> Application:
@@ -44,12 +46,12 @@ def list_applications(db: DbSession, status: ApplicationStatus | None = None) ->
 
 
 @router.get("/{application_id}", response_model=ApplicationRead)
-def get_application(application_id: int, db: DbSession) -> Application:
+def get_application(application_id: DbId, db: DbSession) -> Application:
     return _get_or_404(db, application_id)
 
 
 @router.patch("/{application_id}", response_model=ApplicationRead)
-def update_application(application_id: int, body: ApplicationUpdate, db: DbSession) -> Application:
+def update_application(application_id: DbId, body: ApplicationUpdate, db: DbSession) -> Application:
     application = _get_or_404(db, application_id)
     # exclude_unset: only fields the client actually sent; omitted fields stay unchanged.
     for field, value in body.model_dump(exclude_unset=True).items():
@@ -60,7 +62,7 @@ def update_application(application_id: int, body: ApplicationUpdate, db: DbSessi
 
 
 @router.delete("/{application_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_application(application_id: int, db: DbSession) -> Response:
+def delete_application(application_id: DbId, db: DbSession) -> Response:
     db.delete(_get_or_404(db, application_id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -69,7 +71,7 @@ def delete_application(application_id: int, db: DbSession) -> Response:
 @router.post(
     "/{application_id}/events", response_model=EventRead, status_code=status.HTTP_201_CREATED
 )
-def create_event(application_id: int, body: EventCreate, db: DbSession) -> ApplicationEvent:
+def create_event(application_id: DbId, body: EventCreate, db: DbSession) -> ApplicationEvent:
     _get_or_404(db, application_id)
     event = ApplicationEvent(application_id=application_id, **body.model_dump())
     db.add(event)
@@ -79,7 +81,7 @@ def create_event(application_id: int, body: EventCreate, db: DbSession) -> Appli
 
 
 @router.get("/{application_id}/events", response_model=list[EventRead])
-def list_events(application_id: int, db: DbSession) -> list[ApplicationEvent]:
+def list_events(application_id: DbId, db: DbSession) -> list[ApplicationEvent]:
     _get_or_404(db, application_id)
     query = (
         select(ApplicationEvent)
@@ -94,7 +96,7 @@ def list_events(application_id: int, db: DbSession) -> list[ApplicationEvent]:
 
 
 @router.delete("/{application_id}/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_event(application_id: int, event_id: int, db: DbSession) -> Response:
+def delete_event(application_id: DbId, event_id: DbId, db: DbSession) -> Response:
     event = db.get(ApplicationEvent, event_id)
     # Same 404 whether the event is missing or belongs to another application.
     if event is None or event.application_id != application_id:
