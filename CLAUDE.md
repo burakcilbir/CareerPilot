@@ -9,6 +9,11 @@ Tasarım: docs/superpowers/specs/2026-12-03-careerpilot-design.md
 - frontend/: React + TypeScript + Vite
 - DB: PostgreSQL (Aşama 2'den itibaren)
 
+## Yapı (backend/app)
+- models/: SQLAlchemy ORM tabloları · schemas/: Pydantic giriş/çıkış · routers/: endpoint'ler
+- services/: yalnızca gerçek iş mantığı olduğunda eklenir (düz CRUD router'da kalır)
+- Şema değişikliği = model + `alembic revision --autogenerate` + üretilen dosyayı okuyup kontrol et
+
 ## Komutlar
 - cd backend && uv run pytest
 - cd backend && uv run fastapi dev app/main.py

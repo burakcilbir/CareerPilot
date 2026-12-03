@@ -1,7 +1,7 @@
 # CareerPilot — İlerleme
 
 ## Şu anki aşama
-Aşama 3 — Application Tracker API
+Aşama 4 — Frontend iskeleti + Tracker ekranı
 
 ## Tamamlananlar
 - [x] 2026-12-03 Mimari ve yol haritası onaylandı
@@ -13,9 +13,11 @@ Aşama 3 — Application Tracker API
 - [x] **Aşama 1 tamamlandı**
 - [x] 2026-12-03 Aşama 2: Postgres.app (PostgreSQL 19), SQLAlchemy 2 + psycopg 3, /health/db, rollback'li test DB fixture'ı, Alembic (13 test)
 - [x] **Aşama 2 tamamlandı**
+- [x] 2026-12-03 Aşama 3: applications + application_events tabloları (ilk migration), başvuru ve olay CRUD API'si, /health/db sunucu logu (31 test)
+- [x] **Aşama 3 tamamlandı**
 
 ## Sıradaki görev
-Aşama 3 planını yazmak (applications + application_events tabloları, ilk migration, CRUD API)
+Aşama 4 planını yazmak (React + TypeScript + Vite, başvuru listesi ve detay ekranı)
 
 ## Kararlar
 - Modüler monolit; PostgreSQL Aşama 2'de
@@ -34,6 +36,12 @@ Aşama 3 planını yazmak (applications + application_events tabloları, ilk mig
 - Test yalıtımı: her test bir transaction içinde çalışır ve sonunda rollback edilir; testler iz bırakmaz.
 - Migration (Alembic): şema değişiklikleri sürüm dosyalarıyla takip edilir, kod gibi geçmişi olur.
 - Hata mesajlarında bağlantı adresi gibi detaylar dışarı verilmez (503 + genel mesaj).
+- Model (ORM) veritabanı tablosudur; şema (Pydantic) API'ye giren/çıkan veridir. İkisi ayrı tutulur.
+- PATCH: `model_dump(exclude_unset=True)` sadece gönderilen alanları günceller; açıkça `null` gönderilen zorunlu alan 422 ile reddedilir.
+- 404 = kayıt yok, 422 = gönderilen veri geçersiz, 500 = sunucu hatası (asla kullanıcı verisi yüzünden olmamalı).
+- FK `ondelete=CASCADE`: başvuru silinince olayları da silinir.
+- Migration kayma testi: modeller ile migration'lar ayrışırsa `alembic check` testi kırar.
+- Saat dilimi: olay saatleri `+03:00` gibi offset ile saklanır (AwareDatetime).
 
 ## Açık sorular
 -
