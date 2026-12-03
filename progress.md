@@ -1,7 +1,7 @@
 # CareerPilot — İlerleme
 
 ## Şu anki aşama
-Aşama 2 — PostgreSQL entegrasyonu
+Aşama 3 — Application Tracker API
 
 ## Tamamlananlar
 - [x] 2026-12-03 Mimari ve yol haritası onaylandı
@@ -11,9 +11,11 @@ Aşama 2 — PostgreSQL entegrasyonu
 - [x] **Aşama 0 tamamlandı**
 - [x] 2026-12-03 Aşama 1: FastAPI /health, .env'den tipli ayarlar (pydantic-settings), pytest (7 test), ruff
 - [x] **Aşama 1 tamamlandı**
+- [x] 2026-12-03 Aşama 2: Postgres.app (PostgreSQL 19), SQLAlchemy 2 + psycopg 3, /health/db, rollback'li test DB fixture'ı, Alembic (13 test)
+- [x] **Aşama 2 tamamlandı**
 
 ## Sıradaki görev
-Aşama 2 planını yazmak (Postgres.app, SQLAlchemy, Alembic, test DB)
+Aşama 3 planını yazmak (applications + application_events tabloları, ilk migration, CRUD API)
 
 ## Kararlar
 - Modüler monolit; PostgreSQL Aşama 2'de
@@ -28,6 +30,10 @@ Aşama 2 planını yazmak (Postgres.app, SQLAlchemy, Alembic, test DB)
 - Dependency injection: endpoint ayarları kendisi okumaz, FastAPI `Depends` ile verir; testte `dependency_overrides` ile değiştirilir.
 - pydantic-settings: .env değerlerini tipleriyle doğrular; geçersiz değer uygulamayı başlangıçta durdurur.
 - TestClient: sunucu açmadan HTTP isteklerini test eder.
+- ORM/Session: SQLAlchemy tabloları Python sınıfı olarak tanımlar; Session bir "iş birimi"dir, değişiklikler commit ile kalıcı olur.
+- Test yalıtımı: her test bir transaction içinde çalışır ve sonunda rollback edilir; testler iz bırakmaz.
+- Migration (Alembic): şema değişiklikleri sürüm dosyalarıyla takip edilir, kod gibi geçmişi olur.
+- Hata mesajlarında bağlantı adresi gibi detaylar dışarı verilmez (503 + genel mesaj).
 
 ## Açık sorular
 -

@@ -12,7 +12,10 @@ Tasarım: docs/superpowers/specs/2026-12-03-careerpilot-design.md
 ## Komutlar
 - cd backend && uv run pytest
 - cd backend && uv run fastapi dev app/main.py
+- cd backend && uv run alembic upgrade head
+- cd backend && uv run alembic revision --autogenerate -m "..."
 - cd frontend && npm run dev
+- DB testleri Postgres.app'in çalışmasını gerektirir (careerpilot_test veritabanı). Testler yalnızca adı `_test` ile biten DB'de çalışır.
 
 ## Kurallar
 - Kullanıcıyla Türkçe konuş; önemli kodun "neden"ini açıkla. Kullanıcı öğreniyor.
