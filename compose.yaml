@@ -10,7 +10,8 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "careerpilot"]
+      # -h localhost: check TCP, not the socket the temporary init server listens on.
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "careerpilot"]
       interval: 5s
       timeout: 5s
       retries: 10

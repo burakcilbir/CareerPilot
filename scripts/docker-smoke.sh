@@ -3,6 +3,8 @@
 # restart the backend, check the data survived. Run from the repo root. Used by CI.
 set -euo pipefail
 
+# Own project name: the cleanup below (down -v) must never delete the volume of a real stack.
+export COMPOSE_PROJECT_NAME=careerpilot-smoke
 BASE=http://localhost:8080
 trap 'status=$?; [ $status -ne 0 ] && docker compose logs; docker compose down -v; exit $status' EXIT
 
@@ -21,8 +23,8 @@ curl -fsS "$BASE/api/applications?status=interview" |
   python3 -c "import json, sys; assert $id in [a['id'] for a in json.load(sys.stdin)]"
 curl -fsS "$BASE/api/applications/$id/events" > /dev/null
 
-# Restart: migrations must be idempotent and the record must persist.
-docker compose restart backend
+# Recreate all containers (volume kept): migrations must be idempotent, the record must persist.
+docker compose down
 docker compose up -d --wait
 curl -fsS "$BASE/api/applications/$id" > /dev/null
 
