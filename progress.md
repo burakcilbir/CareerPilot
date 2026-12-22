@@ -17,6 +17,7 @@ Aşama 5 — Kariyer profilleri + CV yükleme
 - [x] **Aşama 3 tamamlandı**
 - [x] 2026-12-03 Aşama 4: React + TS + Vite frontend, TanStack Query, tablo + yan panel Tracker ekranı (başvuru/olay ekle-düzenle-sil, durum filtresi, arama), Vite proxy (26 frontend testi)
 - [x] **Aşama 4 tamamlandı**
+- [x] 2026-12-22 Aşama 12'den öne alındı: GitHub Actions CI (backend + frontend + Docker duman testi), `docker compose up` ile tek komutla çalıştırma, işverene yönelik README ve ekran görüntüleri (uydurma verilerle)
 - [x] 2026-12-22 İlk iş ilanı araştırması (kamu + özel). Çıktılar kişisel veri içerdiği için repo dışında tutuluyor (~/Desktop/Burak/career-research).
 
 ## Sıradaki görev
@@ -49,6 +50,10 @@ Aşama 5 tasarımı: kariyer profilleri (Yazılım, AI/Data, QA, E-commerce) + C
 - TanStack Query: sunucu verisini (yükleniyor/hata/önbellek) yönetir; kayıt sonrası `invalidateQueries` listeyi yeniler.
 - `datetime-local` saat dilimi vermez; `new Date(v).toISOString()` ile offset'li (UTC) gönderilir.
 - Testing Library: bileşen kullanıcının gördüğü gibi test edilir (etiket, buton adı); `fetch` sahte backend ile değiştirilir.
+
+- CI: GitHub her push'ta testleri temiz bir makinede çalıştırır; "bende çalışıyor" sorununu yakalar.
+- Docker Compose: veritabanı, backend ve frontend ayrı container'lar; `depends_on` + healthcheck ile doğru sırada açılırlar.
+- nginx `proxy_pass http://backend:8000/;` sondaki `/` ile `/api` önekini siler; Vite proxy'siyle aynı sözleşme.
 
 ## Açık sorular
 -
