@@ -4,11 +4,12 @@ import { useApplications } from './api/queries'
 import { ApplicationForm } from './components/ApplicationForm'
 import { ApplicationPanel } from './components/ApplicationPanel'
 import { ApplicationTable } from './components/ApplicationTable'
+import { CvsView } from './components/CvsView'
 import { ProfilesView } from './components/ProfilesView'
 
 type Selection = number | 'new' | null
 
-const TABS = ['Applications', 'Profiles'] as const
+const TABS = ['Applications', 'Profiles', 'CVs'] as const
 type Tab = (typeof TABS)[number]
 
 function TrackerView() {
@@ -71,6 +72,7 @@ export default function App() {
       </nav>
       {tab === 'Applications' && <TrackerView />}
       {tab === 'Profiles' && <ProfilesView />}
+      {tab === 'CVs' && <CvsView />}
     </main>
   )
 }

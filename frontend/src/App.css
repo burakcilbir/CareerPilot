@@ -66,3 +66,9 @@ td:last-child { white-space: nowrap; }
 .profile { border: 1px solid #d0d5dd; border-radius: 8px; padding: 1rem; }
 .profile h2 { margin: 0 0 0.75rem; font-size: 1.15rem; }
 label.checkbox { flex-direction: row; align-items: center; gap: 0.5rem; }
+
+.cv-list { list-style: none; padding: 0; margin: 0; }
+.cv-list li { display: flex; gap: 0.5rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #eaecf0; }
+.cv-list li button { border: none; background: none; text-align: left; cursor: pointer; padding: 0; }
+.cv-list li button[aria-pressed='true'] { font-weight: 600; }
+.actions a { align-self: center; }

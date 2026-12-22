@@ -1,8 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as api from './client'
-import type { ApplicationInput, ApplicationStatus, EventInput, ProfileInput } from './types'
+import type {
+  ApplicationInput,
+  ApplicationStatus,
+  CvPatch,
+  EventInput,
+  ProfileInput,
+} from './types'
 
-// Query keys: ['applications', status|'all'], ['events', appId], ['profiles'].
+// Query keys: ['applications', status|'all'], ['events', appId], ['profiles'],
+// ['cvs'] (list) and ['cvs', id] (detail).
 // Mutations invalidate the matching prefix so every open list refetches.
 
 export const useApplications = (status?: ApplicationStatus) =>
@@ -57,4 +64,31 @@ export function useUpdateProfile() {
       api.updateProfile(id, patch),
     onSuccess,
   })
+}
+
+export const useCvs = () => useQuery({ queryKey: ['cvs'], queryFn: api.listCvs })
+
+export const useCv = (id: number) =>
+  useQuery({ queryKey: ['cvs', id], queryFn: () => api.getCv(id) })
+
+export function useUploadCv() {
+  const onSuccess = useInvalidate(['cvs'])
+  return useMutation({
+    mutationFn: ({ file, title }: { file: File; title?: string }) => api.uploadCv(file, title),
+    onSuccess,
+  })
+}
+
+export function useUpdateCv() {
+  // Invalidating ['cvs'] also refreshes every ['cvs', id]: a master switch changes two CVs.
+  const onSuccess = useInvalidate(['cvs'])
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: number; patch: CvPatch }) => api.updateCv(id, patch),
+    onSuccess,
+  })
+}
+
+export function useDeleteCv() {
+  const onSuccess = useInvalidate(['cvs'])
+  return useMutation({ mutationFn: api.deleteCv, onSuccess })
 }

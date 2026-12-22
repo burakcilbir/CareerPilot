@@ -5,6 +5,7 @@ import {
   createApplication,
   deleteApplication,
   listApplications,
+  uploadCv,
 } from './client'
 import type { ApplicationInput } from './types'
 
@@ -34,6 +35,20 @@ describe('api client', () => {
     expect(calls[0]).toMatchObject({ method: 'POST', url: '/api/applications', body: input })
     const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit
     expect(new Headers(init.headers).get('Content-Type')).toBe('application/json')
+  })
+
+  test('uploadCv sends multipart form data without a JSON content type', async () => {
+    const calls = mockApi(() => ({ status: 201, body: { id: 1 } }))
+    const file = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' })
+    await uploadCv(file, 'English CV')
+    expect(calls[0]).toMatchObject({ method: 'POST', url: '/api/cvs' })
+    const body = calls[0].body as FormData
+    expect(body).toBeInstanceOf(FormData)
+    expect((body.get('file') as File).name).toBe('cv.pdf')
+    expect(body.get('title')).toBe('English CV')
+    // The browser must set multipart/form-data with its boundary itself.
+    const init = vi.mocked(fetch).mock.calls[0][1] as RequestInit
+    expect(new Headers(init.headers).get('Content-Type')).toBeNull()
   })
 
   test('204 resolves to undefined', async () => {

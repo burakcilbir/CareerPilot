@@ -62,3 +62,20 @@ export interface Profile {
 }
 
 export type ProfileInput = Omit<Profile, 'id' | 'name' | 'updated_at'>
+
+// Mirrors backend/app/schemas/cv_document.py.
+export interface CvSummary {
+  id: number
+  title: string
+  filename: string
+  is_master: boolean
+  text_extracted: boolean // false = too little text came out of the PDF
+  created_at: string
+  updated_at: string
+}
+
+export interface Cv extends CvSummary {
+  raw_text: string
+}
+
+export type CvPatch = Partial<Pick<Cv, 'title' | 'raw_text' | 'is_master'>>
