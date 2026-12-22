@@ -3,7 +3,6 @@
 from io import BytesIO
 
 from pypdf import PdfReader
-from pypdf.errors import PyPdfError
 
 MAX_BYTES = 5 * 1024 * 1024
 # Fewer readable characters than this usually means a scanned or designer-made PDF.
@@ -26,9 +25,10 @@ def extract_text(data: bytes) -> str:
         pages = [page.extract_text() or "" for page in reader.pages]
     except InvalidPdf:
         raise
-    except (PyPdfError, ValueError, KeyError, TypeError, OSError) as exc:
+    except Exception as exc:  # pypdf raises many types on malformed files; never a 500
         raise InvalidPdf("PDF could not be read") from exc
-    return "\n".join(pages).strip()
+    # Postgres text columns reject NUL; pypdf emits it for fonts without a Unicode map.
+    return "\n".join(pages).replace("\x00", "").strip()
 
 
 def has_enough_text(text: str) -> bool:

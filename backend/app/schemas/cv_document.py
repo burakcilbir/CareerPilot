@@ -15,6 +15,12 @@ class CvUpdate(BaseModel):
     raw_text: str | None = None
     is_master: bool | None = None
 
+    @field_validator("title", "raw_text", mode="before")
+    @classmethod
+    def strip_nul(cls, value):
+        # Pasted text can carry NUL, which Postgres text columns reject (would be a 500).
+        return value.replace("\x00", "") if isinstance(value, str) else value
+
     @field_validator("title", "raw_text", "is_master")
     @classmethod
     def reject_explicit_null(cls, value):

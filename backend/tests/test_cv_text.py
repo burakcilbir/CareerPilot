@@ -37,3 +37,19 @@ def test_tolerates_trailing_comment_padding():
     # The Docker smoke test pads a PDF past nginx's default 1 MB limit this way.
     padded = make_pdf(SAMPLE_TEXT) + b"%" + b"x" * 1_200_000 + b"\n"
     assert "Sample Candidate" in extract_text(padded)
+
+
+def test_strips_nul_characters():
+    # Postgres text columns reject NUL; pypdf can emit it for fonts without a Unicode map.
+    text = extract_text(make_pdf("abc\x00def"))
+    assert "\x00" not in text
+    assert "abcdef" in text
+
+
+def test_unexpected_pypdf_error_is_invalid_pdf(monkeypatch):
+    def broken_reader(*args, **kwargs):
+        raise AttributeError("'NoneType' object has no attribute 'get_object'")
+
+    monkeypatch.setattr("app.services.cv_text.PdfReader", broken_reader)
+    with pytest.raises(InvalidPdf, match="could not be read"):
+        extract_text(make_pdf(SAMPLE_TEXT))

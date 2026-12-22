@@ -110,3 +110,16 @@ def test_download_returns_same_bytes_with_turkish_name(client):
 def test_unknown_cv_404(client, method, suffix):
     kwargs = {"json": {"title": "x"}} if method == "patch" else {}
     assert getattr(client, method)(f"/cvs/999999{suffix}", **kwargs).status_code == 404
+
+
+def test_upload_pdf_with_nul_in_text(client):
+    response = upload(client, data=make_pdf(SAMPLE_TEXT + "\nabc\x00def"))
+    assert response.status_code == 201
+    assert "abcdef" in response.json()["raw_text"]
+
+
+def test_patch_strips_nul(client):
+    cv_id = upload(client).json()["id"]
+    response = client.patch(f"/cvs/{cv_id}", json={"title": "A\u0000B", "raw_text": "a\u0000b"})
+    assert response.status_code == 200
+    assert (response.json()["title"], response.json()["raw_text"]) == ("AB", "ab")

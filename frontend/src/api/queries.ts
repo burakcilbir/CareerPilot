@@ -89,6 +89,10 @@ export function useUpdateCv() {
 }
 
 export function useDeleteCv() {
-  const onSuccess = useInvalidate(['cvs'])
-  return useMutation({ mutationFn: api.deleteCv, onSuccess })
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: api.deleteCv,
+    // Only the list: refetching the deleted CV's detail would 404 while its panel is still open.
+    onSuccess: () => client.invalidateQueries({ queryKey: ['cvs'], exact: true }),
+  })
 }

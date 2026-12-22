@@ -6,6 +6,7 @@ import type { Cv } from '../api/types'
 function UploadForm({ onUploaded }: { onUploaded: (cv: Cv) => void }) {
   const [file, setFile] = useState<File | null>(null)
   const [title, setTitle] = useState('')
+  const [inputKey, setInputKey] = useState(0) // bumping it remounts (clears) the file input
   const upload = useUploadCv()
 
   function handleSubmit(e: FormEvent) {
@@ -15,6 +16,9 @@ function UploadForm({ onUploaded }: { onUploaded: (cv: Cv) => void }) {
       { file, title: title.trim() || undefined },
       {
         onSuccess: (cv) => {
+          // Clear the chosen file too, so a second click cannot upload a duplicate.
+          setInputKey((k) => k + 1)
+          setFile(null)
           setTitle('')
           onUploaded(cv)
         },
@@ -27,6 +31,7 @@ function UploadForm({ onUploaded }: { onUploaded: (cv: Cv) => void }) {
       <label>
         PDF file
         <input
+          key={inputKey}
           type="file"
           accept="application/pdf"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}

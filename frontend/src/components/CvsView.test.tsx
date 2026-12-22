@@ -15,7 +15,10 @@ function fakeBackend(initial: Cv[]) {
       // Like the real list endpoint: no raw_text.
       return { status: 200, body: cvs.map((cv) => ({ ...cv, raw_text: undefined })) }
     }
-    if (call.method === 'GET') return { status: 200, body: cvs.find((c) => c.id === id) }
+    if (call.method === 'GET') {
+      const cv = cvs.find((c) => c.id === id)
+      return cv ? { status: 200, body: cv } : { status: 404, body: { detail: 'CV not found' } }
+    }
     if (call.method === 'POST') {
       const created = makeCv({ id: 99, title: 'Uploaded', is_master: cvs.length === 0 })
       cvs = [created, ...cvs]
@@ -102,6 +105,10 @@ test('delete asks for confirmation, then removes the CV', async () => {
     expect(calls).toContainEqual({ method: 'DELETE', url: '/api/cvs/1', body: undefined }),
   )
   expect(await screen.findByText('No CVs yet')).toBeInTheDocument()
+  // The deleted CV must not be refetched (that 404s and flashes an error before the panel closes).
+  const afterDelete = calls.slice(calls.findIndex((c) => c.method === 'DELETE'))
+  expect(afterDelete).not.toContainEqual({ method: 'GET', url: '/api/cvs/1', body: undefined })
+  expect(screen.queryByLabelText('CV text')).not.toBeInTheDocument()
 })
 
 test('upload sends the chosen PDF and opens it', async () => {
@@ -112,4 +119,7 @@ test('upload sends the chosen PDF and opens it', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Upload' }))
   expect(await screen.findByLabelText('CV text')).toBeInTheDocument()
   expect(calls.find((c) => c.method === 'POST')?.body).toBeInstanceOf(FormData)
+  // The form resets, so a second click cannot upload the same file twice.
+  expect(screen.getByRole('button', { name: 'Upload' })).toBeDisabled()
+  expect((screen.getByLabelText('PDF file') as HTMLInputElement).files).toHaveLength(0)
 })
