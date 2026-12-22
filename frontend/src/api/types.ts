@@ -45,3 +45,20 @@ export interface EventInput {
   scheduled_at: string | null
   notes: string | null
 }
+
+// Mirrors backend/app/schemas/career_profile.py.
+export interface Profile {
+  id: number
+  name: string
+  target_titles: string[]
+  keywords: string[]
+  must_have_skills: string[]
+  nice_to_have_skills: string[]
+  languages: string[]
+  locations: string[]
+  seniority: string | null
+  remote_ok: boolean
+  updated_at: string
+}
+
+export type ProfileInput = Omit<Profile, 'id' | 'name' | 'updated_at'>

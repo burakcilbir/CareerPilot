@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import App from './App'
 import type { Application } from './api/types'
-import { makeApp } from './test/fixtures'
+import { makeApp, makeProfile } from './test/fixtures'
 import { type ApiCall, mockApi, renderWithClient } from './test/utils'
 
 // In-memory backend: list/create/delete applications; events always empty.
@@ -63,4 +63,16 @@ test('deleting the open application closes the panel and removes the row', async
   await vi.waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument())
   expect(calls).toContainEqual({ method: 'DELETE', url: '/api/applications/1', body: undefined })
   expect(await screen.findByText('No applications yet')).toBeInTheDocument()
+})
+
+test('tabs switch between views', async () => {
+  mockApi((call: ApiCall) => {
+    if (call.url === '/api/profiles') return { status: 200, body: [makeProfile()] }
+    return { status: 200, body: [] }
+  })
+  renderWithClient(<App />)
+  expect(screen.getByRole('tab', { name: 'Applications' })).toHaveAttribute('aria-selected', 'true')
+  await userEvent.click(screen.getByRole('tab', { name: 'Profiles' }))
+  expect(await screen.findByRole('heading', { name: 'Software' })).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: 'Profiles' })).toHaveAttribute('aria-selected', 'true')
 })

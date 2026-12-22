@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as api from './client'
-import type { ApplicationInput, ApplicationStatus, EventInput } from './types'
+import type { ApplicationInput, ApplicationStatus, EventInput, ProfileInput } from './types'
 
-// Query keys: ['applications', status|'all'] and ['events', appId].
+// Query keys: ['applications', status|'all'], ['events', appId], ['profiles'].
 // Mutations invalidate the matching prefix so every open list refetches.
 
 export const useApplications = (status?: ApplicationStatus) =>
@@ -46,4 +46,15 @@ export function useCreateEvent(appId: number) {
 export function useDeleteEvent(appId: number) {
   const onSuccess = useInvalidate(['events', appId])
   return useMutation({ mutationFn: (eventId: number) => api.deleteEvent(appId, eventId), onSuccess })
+}
+
+export const useProfiles = () => useQuery({ queryKey: ['profiles'], queryFn: api.listProfiles })
+
+export function useUpdateProfile() {
+  const onSuccess = useInvalidate(['profiles'])
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: number; patch: Partial<ProfileInput> }) =>
+      api.updateProfile(id, patch),
+    onSuccess,
+  })
 }

@@ -4,6 +4,8 @@ import type {
   ApplicationInput,
   ApplicationStatus,
   EventInput,
+  Profile,
+  ProfileInput,
 } from './types'
 
 export class ApiError extends Error {
@@ -69,3 +71,8 @@ export const createEvent = (appId: number, input: EventInput) =>
 
 export const deleteEvent = (appId: number, eventId: number) =>
   request<void>(`/applications/${appId}/events/${eventId}`, { method: 'DELETE' })
+
+export const listProfiles = () => request<Profile[]>('/profiles')
+
+export const updateProfile = (id: number, patch: Partial<ProfileInput>) =>
+  request<Profile>(`/profiles/${id}`, json('PATCH', patch))
