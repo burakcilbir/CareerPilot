@@ -3,7 +3,12 @@ import type {
   Application,
   ApplicationInput,
   ApplicationStatus,
+  Cv,
+  CvPatch,
+  CvSummary,
   EventInput,
+  Profile,
+  ProfileInput,
 } from './types'
 
 export class ApiError extends Error {
@@ -32,7 +37,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`/api${path}`, {
       ...init,
-      headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
+      // JSON bodies are strings; for FormData the browser sets multipart + boundary itself.
+      headers: typeof init?.body === 'string' ? { 'Content-Type': 'application/json' } : undefined,
     })
   } catch {
     throw new ApiError(0, 'Cannot reach the server')
@@ -69,3 +75,26 @@ export const createEvent = (appId: number, input: EventInput) =>
 
 export const deleteEvent = (appId: number, eventId: number) =>
   request<void>(`/applications/${appId}/events/${eventId}`, { method: 'DELETE' })
+
+export const listProfiles = () => request<Profile[]>('/profiles')
+
+export const updateProfile = (id: number, patch: Partial<ProfileInput>) =>
+  request<Profile>(`/profiles/${id}`, json('PATCH', patch))
+
+export const listCvs = () => request<CvSummary[]>('/cvs')
+
+export const getCv = (id: number) => request<Cv>(`/cvs/${id}`)
+
+export function uploadCv(file: File, title?: string) {
+  const form = new FormData()
+  form.append('file', file)
+  if (title) form.append('title', title)
+  return request<Cv>('/cvs', { method: 'POST', body: form })
+}
+
+export const updateCv = (id: number, patch: CvPatch) =>
+  request<Cv>(`/cvs/${id}`, json('PATCH', patch))
+
+export const deleteCv = (id: number) => request<void>(`/cvs/${id}`, { method: 'DELETE' })
+
+export const cvFileUrl = (id: number) => `/api/cvs/${id}/file`

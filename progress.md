@@ -1,7 +1,7 @@
 # CareerPilot — İlerleme
 
 ## Şu anki aşama
-Aşama 5 — Kariyer profilleri + CV yükleme
+Aşama 6 — AI altyapısı (client, model yönlendirme, maliyet kaydı, bütçe)
 
 ## Tamamlananlar
 - [x] 2026-12-03 Mimari ve yol haritası onaylandı
@@ -19,15 +19,18 @@ Aşama 5 — Kariyer profilleri + CV yükleme
 - [x] **Aşama 4 tamamlandı**
 - [x] 2026-12-22 Aşama 12'den öne alındı: GitHub Actions CI (backend + frontend + Docker duman testi), `docker compose up` ile tek komutla çalıştırma, işverene yönelik README ve ekran görüntüleri (uydurma verilerle)
 - [x] 2026-12-22 İş arama notları kişisel veri içerdiği için repo dışında tutuluyor.
+- [x] 2026-12-22 Aşama 5: 4 kariyer profili (düzenlenebilir), PDF CV yükleme + pypdf ile metin çıkarma + metni düzeltme, ana CV, PDF'i indirme; sekmeli arayüz (64 backend, 39 frontend testi)
+- [x] **Aşama 5 tamamlandı**
 
 ## Sıradaki görev
-Aşama 5 tasarımı: kariyer profilleri (Yazılım, AI/Data, QA, E-commerce) + CV yükleme
+Aşama 6 tasarımı: AI altyapısı (app/ai/ istemcisi, model tablosu, ai_usage_log, aylık bütçe)
 
 ## Kararlar
 - Modüler monolit; PostgreSQL Aşama 2'de
 - İlk modül: Application Tracker
 - 4 kariyer profili; TR + EN ilanlar
 - Model yönlendirme: Haiku (puanlama) / Sonnet (CV) / Opus (yalnızca istenirse)
+- CV PDF'leri data/ yerine PostgreSQL'de (bytea) saklanır (Aşama 5 tasarımı)
 
 ## Öğrendiklerim
 - uv, Python sürümlerini sistem Python'una dokunmadan kendi klasöründe kurar.
@@ -53,6 +56,8 @@ Aşama 5 tasarımı: kariyer profilleri (Yazılım, AI/Data, QA, E-commerce) + C
 - CI: GitHub her push'ta testleri temiz bir makinede çalıştırır; "bende çalışıyor" sorununu yakalar.
 - Docker Compose: veritabanı, backend ve frontend ayrı container'lar; `depends_on` + healthcheck ile doğru sırada açılırlar.
 - nginx `proxy_pass http://backend:8000/;` sondaki `/` ile `/api` önekini siler; Vite proxy'siyle aynı sözleşme.
+- Multipart upload: dosya JSON ile değil `multipart/form-data` ile gönderilir; tarayıcı sınır (boundary) başlığını kendisi koyar, bu yüzden Content-Type elle yazılmaz.
+- PDF'i veritabanında (bytea) tutmak: tek yedek, tek Docker volume'u; test geri alma (rollback) dosyaları da kapsar. Kısmi benzersiz indeks "en fazla bir ana CV" kuralını veritabanında garanti eder.
 
 ## Açık sorular
 -

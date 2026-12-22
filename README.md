@@ -15,9 +15,14 @@ A personal career assistant for a junior software engineer's job search: track a
 
 ![Application side panel with events](docs/images/application-panel.png)
 
+**Career profiles and CVs**
+- Four career profiles (Software, AI/Data, QA, E-commerce) with target titles, keywords, skills, languages and locations — the inputs for later per-profile job scoring
+- Upload a CV as PDF: the text is extracted with pypdf and shown for review and correction before anything uses it; a warning appears when a PDF yields little or no text
+- Several CVs (e.g. Turkish and English), exactly one master; the original PDF is stored in PostgreSQL and can be downloaded again
+
 ## Planned
 
-Career profiles and CV upload → AI infrastructure with per-call cost log and monthly budget → job posting fit scores per profile → CV and cover letter tailoring in Turkish and English, checked against the master CV so nothing is invented. See [progress.md](progress.md) and the [design doc](docs/superpowers/specs/2026-12-03-careerpilot-design.md).
+AI infrastructure with per-call cost log and monthly budget → job posting fit scores per profile → CV and cover letter tailoring in Turkish and English, checked against the master CV so nothing is invented. See [progress.md](progress.md) and the [design doc](docs/superpowers/specs/2026-12-03-careerpilot-design.md).
 
 ## Quick start (Docker)
 
@@ -39,8 +44,8 @@ cd frontend && npm install && npm run dev                                    # h
 ## Tests
 
 ```bash
-cd backend && uv run pytest        # 34 tests, against a real PostgreSQL test database
-cd frontend && npm run check       # 27 tests + lint + type-checked build
+cd backend && uv run pytest        # 64 tests, against a real PostgreSQL test database
+cd frontend && npm run check       # 39 tests + lint + type-checked build
 ```
 
 CI runs both on every push, plus a Docker smoke test ([scripts/docker-smoke.sh](scripts/docker-smoke.sh)) that starts the whole stack, calls the API through the web server, restarts the backend and checks the data survived.
@@ -60,6 +65,8 @@ A modular monolith: one FastAPI app with SQLAlchemy 2 models, Pydantic schemas a
 - **Migrations are tested too.** The test schema is built with the real Alembic migrations, and a drift check fails if models and migrations disagree.
 - **Configuration is typed.** `pydantic-settings` validates `.env` at startup, so a bad value stops the app instead of failing later.
 - **No CORS setup needed.** The browser only talks to `/api`; Vite (dev) and nginx (Docker) forward it to the backend.
+- **Uploaded PDFs live in the database.** One backup, one Docker volume, and test rollback covers files too; a partial unique index allows at most one master CV.
+- **Tests never use a real CV.** A small stdlib-only helper writes fictional PDFs; the Docker smoke test uploads one larger than nginx's default limit and checks it comes back byte-identical after the containers are recreated.
 - **Validation errors are 422, never 500.** e.g. an explicit `null` for a required field in a PATCH is rejected before it reaches the database.
 
 ## Principles

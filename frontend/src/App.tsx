@@ -4,10 +4,15 @@ import { useApplications } from './api/queries'
 import { ApplicationForm } from './components/ApplicationForm'
 import { ApplicationPanel } from './components/ApplicationPanel'
 import { ApplicationTable } from './components/ApplicationTable'
+import { CvsView } from './components/CvsView'
+import { ProfilesView } from './components/ProfilesView'
 
 type Selection = number | 'new' | null
 
-export default function App() {
+const TABS = ['Applications', 'Profiles', 'CVs'] as const
+type Tab = (typeof TABS)[number]
+
+function TrackerView() {
   const [selected, setSelected] = useState<Selection>(null)
   const { data: all } = useApplications()
   // Look the selection up in the unfiltered list; if it's gone (deleted), show no panel.
@@ -15,8 +20,7 @@ export default function App() {
   const panelOpen = selected === 'new' || current !== undefined
 
   return (
-    <main className={panelOpen ? 'layout with-panel' : 'layout'}>
-      <h1>CareerPilot AI</h1>
+    <div className={panelOpen ? 'tracker with-panel' : 'tracker'}>
       <ApplicationTable
         selectedId={typeof selected === 'number' ? selected : null}
         onSelect={setSelected}
@@ -44,6 +48,31 @@ export default function App() {
           )}
         </aside>
       )}
+    </div>
+  )
+}
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('Applications')
+
+  return (
+    <main className="layout">
+      <h1>CareerPilot AI</h1>
+      <nav className="tabs" role="tablist">
+        {TABS.map((name) => (
+          <button
+            key={name}
+            role="tab"
+            aria-selected={tab === name}
+            onClick={() => setTab(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </nav>
+      {tab === 'Applications' && <TrackerView />}
+      {tab === 'Profiles' && <ProfilesView />}
+      {tab === 'CVs' && <CvsView />}
     </main>
   )
 }

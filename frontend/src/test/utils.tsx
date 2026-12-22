@@ -20,7 +20,13 @@ export function mockApi(handler: (call: ApiCall) => { status: number; body?: unk
       const call = {
         method: init?.method ?? 'GET',
         url: input,
-        body: init?.body ? JSON.parse(String(init.body)) : undefined,
+        // Uploads send FormData; keep it as-is so tests can read its fields.
+        body:
+          init?.body instanceof FormData
+            ? init.body
+            : init?.body
+              ? JSON.parse(String(init.body))
+              : undefined,
       }
       calls.push(call)
       const { status, body } = handler(call)
