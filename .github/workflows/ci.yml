@@ -64,4 +64,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Stand-in for a developer's real data: the smoke test must not touch it.
+      - run: docker volume create careerpilot_pgdata
       - run: bash scripts/docker-smoke.sh
+      - name: Real data volume survived the smoke test
+        run: docker volume inspect careerpilot_pgdata
