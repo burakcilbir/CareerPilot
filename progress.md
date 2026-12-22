@@ -17,6 +17,7 @@ Aşama 5 — Kariyer profilleri + CV yükleme
 - [x] **Aşama 3 tamamlandı**
 - [x] 2026-12-03 Aşama 4: React + TS + Vite frontend, TanStack Query, tablo + yan panel Tracker ekranı (başvuru/olay ekle-düzenle-sil, durum filtresi, arama), Vite proxy (26 frontend testi)
 - [x] **Aşama 4 tamamlandı**
+- [x] 2026-12-22 İlk iş ilanı araştırması (kamu + özel). Çıktılar kişisel veri içerdiği için repo dışında tutuluyor (~/Desktop/Burak/career-research).
 
 ## Sıradaki görev
 Aşama 5 tasarımı: kariyer profilleri (Yazılım, AI/Data, QA, E-commerce) + CV yükleme
